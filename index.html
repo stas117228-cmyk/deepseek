@@ -1,0 +1,713 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Словесная битва - Онлайн</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .screen {
+            display: none;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        input, select {
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #333;
+        }
+        
+        button {
+            background: linear-gradient(to right, #ff8a00, #da1b60);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .room-code {
+            text-align: center;
+            font-size: 1.8rem;
+            margin: 20px 0;
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 10px;
+            border-radius: 8px;
+            letter-spacing: 5px;
+        }
+        
+        .players-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .player-card {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            flex: 1;
+            min-width: 150px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .player-card.active {
+            background-color: rgba(255, 215, 0, 0.3);
+            transform: scale(1.05);
+        }
+        
+        .question-container {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+        
+        .round-info {
+            text-align: center;
+            margin: 10px 0;
+            font-size: 1.2rem;
+        }
+        
+        .timer {
+            text-align: center;
+            font-size: 2rem;
+            margin: 10px 0;
+            color: #ffeb3b;
+        }
+        
+        .answers-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .answer-card {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .answer-player {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .answer-text {
+            font-size: 1.2rem;
+        }
+        
+        .answer-length {
+            text-align: right;
+            font-weight: bold;
+            margin-top: 5px;
+            color: #ffeb3b;
+        }
+        
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .results-table th, .results-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .results-table th {
+            background-color: rgba(255, 255, 255, 0.2);
+            font-weight: bold;
+        }
+        
+        .winner {
+            text-align: center;
+            font-size: 2rem;
+            margin: 20px 0;
+            color: gold;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .chat-container {
+            margin-top: 20px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .chat-messages {
+            height: 200px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+        
+        .chat-message {
+            margin-bottom: 10px;
+            padding: 8px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+        }
+        
+        .chat-message .player {
+            font-weight: bold;
+            color: #ffeb3b;
+        }
+        
+        .chat-message .time {
+            font-size: 0.8rem;
+            color: #ccc;
+        }
+        
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input input {
+            flex: 1;
+        }
+        
+        .status-message {
+            text-align: center;
+            padding: 10px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .players-list, .answers-container {
+                flex-direction: column;
+            }
+            
+            .player-card, .answer-card {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Словесная битва - Онлайн</h1>
+        
+        <!-- Экран входа -->
+        <div id="login-screen" class="screen active">
+            <div class="form-group">
+                <label for="player-name">Ваше имя:</label>
+                <input type="text" id="player-name" placeholder="Введите ваше имя" maxlength="15">
+            </div>
+            <div class="form-group">
+                <label>Выберите действие:</label>
+                <button id="create-room-btn">Создать комнату</button>
+                <button id="join-room-btn">Присоединиться к комнате</button>
+            </div>
+        </div>
+        
+        <!-- Экран присоединения к комнате -->
+        <div id="join-screen" class="screen">
+            <div class="form-group">
+                <label for="room-code">Код комнаты:</label>
+                <input type="text" id="room-code-input" placeholder="Введите код комнаты" maxlength="6">
+            </div>
+            <button id="join-room-confirm">Присоединиться</button>
+            <button id="back-to-login">Назад</button>
+        </div>
+        
+        <!-- Экран ожидания игроков -->
+        <div id="waiting-screen" class="screen">
+            <div class="room-code">Код комнаты: <span id="room-code-display">XXXXXX</span></div>
+            <p>Ожидание игроков... (3-6 игроков)</p>
+            
+            <div class="players-list" id="players-list">
+                <!-- Список игроков будет заполнен динамически -->
+            </div>
+            
+            <button id="start-game-btn" disabled>Начать игру</button>
+            <button id="leave-room-btn">Покинуть комнату</button>
+        </div>
+        
+        <!-- Экран игры -->
+        <div id="game-screen" class="screen">
+            <div class="round-info">Раунд: <span id="current-round">1</span> из <span id="total-rounds">10</span></div>
+            <div class="question-container">
+                <div id="question-text">Вопрос появится здесь</div>
+            </div>
+            <div class="timer" id="timer">30</div>
+            
+            <div class="form-group">
+                <label for="answer-input">Ваш ответ:</label>
+                <input type="text" id="answer-input" placeholder="Введите ваш ответ" maxlength="50">
+            </div>
+            <button id="submit-answer-btn">Отправить ответ</button>
+            
+            <div class="status-message" id="game-status">
+                Ожидание начала раунда...
+            </div>
+            
+            <div class="players-list" id="game-players-list">
+                <!-- Список игроков в игре будет заполнен динамически -->
+            </div>
+        </div>
+        
+        <!-- Экран результатов раунда -->
+        <div id="results-screen" class="screen">
+            <div class="round-info">Результаты раунда <span id="results-round">1</span></div>
+            
+            <div class="answers-container" id="answers-container">
+                <!-- Ответы игроков будут заполнены динамически -->
+            </div>
+            
+            <h3>Текущий счет:</h3>
+            <div id="current-scores">
+                <!-- Текущие очки будут заполнены динамически -->
+            </div>
+            
+            <button id="next-round-btn">Следующий раунд</button>
+        </div>
+        
+        <!-- Экран финальных результатов -->
+        <div id="final-results-screen" class="screen">
+            <h2>Финальные результаты</h2>
+            
+            <table class="results-table" id="final-results-table">
+                <thead>
+                    <tr>
+                        <th>Игрок</th>
+                        <th>Очки</th>
+                        <th>Место</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Результаты будут заполнены динамически -->
+                </tbody>
+            </table>
+            
+            <div class="winner" id="winner-announcement"></div>
+            
+            <button id="play-again-btn">Играть снова</button>
+            <button id="back-to-lobby-btn">Вернуться в лобби</button>
+        </div>
+        
+        <!-- Чат -->
+        <div class="chat-container">
+            <div class="chat-messages" id="chat-messages"></div>
+            <div class="chat-input">
+                <input type="text" id="chat-input" placeholder="Введите сообщение...">
+                <button id="send-message-btn">Отправить</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        // Подключение к серверу
+        const socket = io();
+        
+        // Элементы интерфейса
+        const screens = document.querySelectorAll('.screen');
+        const loginScreen = document.getElementById('login-screen');
+        const joinScreen = document.getElementById('join-screen');
+        const waitingScreen = document.getElementById('waiting-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const finalResultsScreen = document.getElementById('final-results-screen');
+        
+        const playerNameInput = document.getElementById('player-name');
+        const roomCodeInput = document.getElementById('room-code-input');
+        const roomCodeDisplay = document.getElementById('room-code-display');
+        const playersList = document.getElementById('players-list');
+        const gamePlayersList = document.getElementById('game-players-list');
+        const startGameBtn = document.getElementById('start-game-btn');
+        const questionText = document.getElementById('question-text');
+        const answerInput = document.getElementById('answer-input');
+        const submitAnswerBtn = document.getElementById('submit-answer-btn');
+        const timerElement = document.getElementById('timer');
+        const currentRoundElement = document.getElementById('current-round');
+        const totalRoundsElement = document.getElementById('total-rounds');
+        const resultsRoundElement = document.getElementById('results-round');
+        const answersContainer = document.getElementById('answers-container');
+        const currentScoresElement = document.getElementById('current-scores');
+        const nextRoundBtn = document.getElementById('next-round-btn');
+        const finalResultsTable = document.getElementById('final-results-table').querySelector('tbody');
+        const winnerAnnouncement = document.getElementById('winner-announcement');
+        const chatMessages = document.getElementById('chat-messages');
+        const chatInput = document.getElementById('chat-input');
+        const sendMessageBtn = document.getElementById('send-message-btn');
+        const gameStatus = document.getElementById('game-status');
+        
+        // Игровые переменные
+        let playerName = '';
+        let roomCode = '';
+        let players = [];
+        let hasSubmittedAnswer = false;
+        
+        // Функции навигации по экранам
+        function showScreen(screen) {
+            screens.forEach(s => s.classList.remove('active'));
+            screen.classList.add('active');
+        }
+        
+        function showLoginScreen() {
+            showScreen(loginScreen);
+        }
+        
+        function showJoinScreen() {
+            if (!playerNameInput.value.trim()) {
+                alert('Пожалуйста, введите ваше имя');
+                return;
+            }
+            playerName = playerNameInput.value.trim();
+            showScreen(joinScreen);
+        }
+        
+        function showWaitingScreen() {
+            showScreen(waitingScreen);
+        }
+        
+        function showGameScreen() {
+            showScreen(gameScreen);
+            hasSubmittedAnswer = false;
+            answerInput.disabled = false;
+            submitAnswerBtn.disabled = false;
+            submitAnswerBtn.textContent = 'Отправить ответ';
+        }
+        
+        function showResultsScreen() {
+            showScreen(resultsScreen);
+        }
+        
+        function showFinalResultsScreen() {
+            showScreen(finalResultsScreen);
+        }
+        
+        // Обработчики событий интерфейса
+        document.getElementById('create-room-btn').addEventListener('click', () => {
+            if (!playerNameInput.value.trim()) {
+                alert('Пожалуйста, введите ваше имя');
+                return;
+            }
+            playerName = playerNameInput.value.trim();
+            socket.emit('createRoom', playerName);
+        });
+        
+        document.getElementById('join-room-btn').addEventListener('click', showJoinScreen);
+        
+        document.getElementById('join-room-confirm').addEventListener('click', () => {
+            if (!playerNameInput.value.trim()) {
+                alert('Пожалуйста, введите ваше имя');
+                return;
+            }
+            if (!roomCodeInput.value.trim()) {
+                alert('Пожалуйста, введите код комнаты');
+                return;
+            }
+            playerName = playerNameInput.value.trim();
+            roomCode = roomCodeInput.value.trim().toUpperCase();
+            socket.emit('joinRoom', { roomCode, playerName });
+        });
+        
+        document.getElementById('back-to-login').addEventListener('click', showLoginScreen);
+        
+        document.getElementById('leave-room-btn').addEventListener('click', () => {
+            window.location.reload();
+        });
+        
+        startGameBtn.addEventListener('click', () => {
+            socket.emit('startGame');
+        });
+        
+        submitAnswerBtn.addEventListener('click', () => {
+            const answer = answerInput.value.trim();
+            if (!answer) {
+                alert('Пожалуйста, введите ответ');
+                return;
+            }
+            
+            socket.emit('submitAnswer', answer);
+            answerInput.disabled = true;
+            submitAnswerBtn.disabled = true;
+            submitAnswerBtn.textContent = 'Ответ отправлен!';
+            hasSubmittedAnswer = true;
+            gameStatus.textContent = 'Ответ отправлен! Ожидаем других игроков...';
+        });
+        
+        nextRoundBtn.addEventListener('click', () => {
+            socket.emit('nextRound');
+        });
+        
+        document.getElementById('play-again-btn').addEventListener('click', () => {
+            socket.emit('startGame');
+        });
+        
+        document.getElementById('back-to-lobby-btn').addEventListener('click', () => {
+            showWaitingScreen();
+        });
+        
+        // Чат
+        sendMessageBtn.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+            
+            socket.emit('sendMessage', message);
+            chatInput.value = '';
+        }
+        
+        // Обработчики событий от сервера
+        socket.on('roomCreated', (code) => {
+            roomCode = code;
+            roomCodeDisplay.textContent = code;
+            showWaitingScreen();
+        });
+        
+        socket.on('roomJoined', (code) => {
+            roomCode = code;
+            roomCodeDisplay.textContent = code;
+            showWaitingScreen();
+        });
+        
+        socket.on('error', (message) => {
+            alert(message);
+        });
+        
+        socket.on('playersUpdate', (playersListData) => {
+            players = playersListData;
+            updatePlayersList();
+            updateGamePlayersList();
+            
+            // Активируем кнопку начала игры, если достаточно игроков
+            startGameBtn.disabled = players.length < 3;
+        });
+        
+        socket.on('roundStarted', (data) => {
+            currentRoundElement.textContent = data.round;
+            totalRoundsElement.textContent = data.totalRounds;
+            questionText.textContent = data.question;
+            gameStatus.textContent = 'Введите ваш ответ!';
+            showGameScreen();
+        });
+        
+        socket.on('timerUpdate', (time) => {
+            timerElement.textContent = time;
+            
+            if (time <= 10) {
+                timerElement.style.color = '#ff5252';
+            } else {
+                timerElement.style.color = '#ffeb3b';
+            }
+            
+            if (!hasSubmittedAnswer && time <= 5) {
+                gameStatus.textContent = 'Время заканчивается! Быстрее!';
+            }
+        });
+        
+        socket.on('answerReceived', (data) => {
+            gameStatus.textContent = \\ ответил! Ответов: \/\\;
+        });
+        
+        socket.on('roundEnded', (data) => {
+            displayRoundResults(data.answers, data.scores);
+            showResultsScreen();
+        });
+        
+        socket.on('gameEnded', (data) => {
+            displayFinalResults(data.scores, data.winner);
+            showFinalResultsScreen();
+        });
+        
+        socket.on('newMessage', (data) => {
+            addMessageToChat(data.player, data.message, data.timestamp);
+        });
+        
+        // Вспомогательные функции
+        function updatePlayersList() {
+            playersList.innerHTML = '';
+            
+            players.forEach(player => {
+                const playerCard = document.createElement('div');
+                playerCard.className = 'player-card';
+                if (player.id === socket.id) playerCard.classList.add('active');
+                
+                playerCard.textContent = player.name;
+                playersList.appendChild(playerCard);
+            });
+        }
+        
+        function updateGamePlayersList() {
+            gamePlayersList.innerHTML = '';
+            
+            players.forEach(player => {
+                const playerCard = document.createElement('div');
+                playerCard.className = 'player-card';
+                if (player.id === socket.id) playerCard.classList.add('active');
+                
+                playerCard.textContent = player.name;
+                gamePlayersList.appendChild(playerCard);
+            });
+        }
+        
+        function displayRoundResults(answers, scores) {
+            resultsRoundElement.textContent = currentRoundElement.textContent;
+            answersContainer.innerHTML = '';
+            currentScoresElement.innerHTML = '';
+            
+            // Показываем ответы
+            answers.forEach(answer => {
+                const answerCard = document.createElement('div');
+                answerCard.className = 'answer-card';
+                
+                const answerPlayer = document.createElement('div');
+                answerPlayer.className = 'answer-player';
+                answerPlayer.textContent = answer.playerName;
+                
+                const answerText = document.createElement('div');
+                answerText.className = 'answer-text';
+                answerText.textContent = answer.answer;
+                
+                const answerLength = document.createElement('div');
+                answerLength.className = 'answer-length';
+                answerLength.textContent = \Букв: \\;
+                
+                answerCard.appendChild(answerPlayer);
+                answerCard.appendChild(answerText);
+                answerCard.appendChild(answerLength);
+                
+                answersContainer.appendChild(answerCard);
+            });
+            
+            // Показываем текущие очки
+            scores.forEach((score, index) => {
+                const scoreElement = document.createElement('div');
+                scoreElement.className = 'player-card';
+                scoreElement.innerHTML = \
+                    <strong>\. \</strong><br>
+                    Очки: \
+                \;
+                currentScoresElement.appendChild(scoreElement);
+            });
+        }
+        
+        function displayFinalResults(scores, winner) {
+            finalResultsTable.innerHTML = '';
+            
+            scores.forEach((score, index) => {
+                const row = document.createElement('tr');
+                
+                const nameCell = document.createElement('td');
+                nameCell.textContent = score.playerName;
+                
+                const scoreCell = document.createElement('td');
+                scoreCell.textContent = score.score;
+                
+                const placeCell = document.createElement('td');
+                placeCell.textContent = index + 1;
+                
+                row.appendChild(nameCell);
+                row.appendChild(scoreCell);
+                row.appendChild(placeCell);
+                
+                finalResultsTable.appendChild(row);
+            });
+            
+            winnerAnnouncement.textContent = \Победитель: \ с \ очками!\;
+        }
+        
+        function addMessageToChat(player, message, timestamp) {
+            const messageElement = document.createElement('div');
+            messageElement.className = 'chat-message';
+            messageElement.innerHTML = \
+                <div>
+                    <span class="player">\:</span> 
+                    <span>\</span>
+                </div>
+                <div class="time">\</div>
+            \;
+            
+            chatMessages.appendChild(messageElement);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    </script>
+</body>
+</html>
